@@ -8,7 +8,7 @@
 
 
 module rst_sync #(
-  parameter int DEPTH = 2
+  parameter int DEPTH = 3
 )(
   // src domain
   input  logic src_rst_n,
