@@ -28,7 +28,7 @@ IPs have the following file and directory structure:
 .venv/Scripts/Activate.ps1
 
 # Navigate to sim dir
-cd tb/sim
+cd tb
 
 # Run in Console Mode
 runsvunit -s modelsim -o sim -f sim.f
