@@ -33,7 +33,7 @@ package Axi4LiteTransactor_pkg is
 
    procedure Idle (
       signal AxiIntf : inout t_Axi4LiteIntf;
-      constant Tics  : in    natural := 1
+      constant ticks : in    natural := 1
    );
 
    procedure WriteAxi(
@@ -125,11 +125,11 @@ package body Axi4LiteTransactor_pkg is
    -----------------------------------------------------------------------------
    procedure Idle (
       signal AxiIntf : inout t_Axi4LiteIntf;
-      constant Tics  : in    natural := 1
+      constant ticks : in    natural := 1
    ) is
    begin
-      report "Entering wait loop for " & integer'image(Tics) & " tics";
-      for Tic in 0 to Tics-1 loop
+      report "Entering wait loop for " & integer'image(ticks) & " ticks";
+      for Tic in 0 to ticks-1 loop
          wait until rising_edge(AxiIntf.AClk);
       end loop;
    end Idle;
