@@ -35,9 +35,13 @@ module cdr_data_recovery_unit_test;
   logic                   in_data;
   logic                   aclk;
   logic                   aresetn;
+  logic                   s_tvalid;
+  logic [TDATA_WIDTH-1:0] s_tdata;
   logic                   m_tvalid;
   logic [TDATA_WIDTH-1:0] m_tdata;
-
+  logic [TDATA_WIDTH-1:0] reference;
+  logic                   unlock;
+  logic                   locke;
 
   localparam logic [15:0] PAR_DATA = 16'b1010_1100_1110_0100;
   logic [15:0] shift_data;
@@ -61,19 +65,32 @@ module cdr_data_recovery_unit_test;
     .aclk     (aclk),
     .aresetn  (aresetn),
     .in_data  (in_data),
-    .m_tvalid (m_tvalid),
-    .m_tdata  (m_tdata)
+    .m_tvalid (s_tvalid),
+    .m_tdata  (s_tdata)
+  );
+
+  bit_alignement #(
+    .TDATA_WIDTH (TDATA_WIDTH)
+  ) i_bit_alignment (
+    .aclk       (aclk),
+    .aresetn    (aresetn),
+    .s_tvalid   (s_tvalid),
+    .s_tdata    (s_tdata),
+    .m_tvalid   (m_tvalid),
+    .m_tdata    (m_tdata ),
+    .reference  (PAR_DATA),
+    .unlock     (unlock   ),
+    .locked     (locked   )
   );
 
 
-  assign in_data = shift_data[0];
-
-
+  //----------------------------------------------------------------------------
   initial begin
     shift_data = PAR_DATA;
     forever begin
-      wait_tics(1);
+      wait_ticks(1);
       shift_data = {shift_data[0], shift_data} >> 1;
+      in_data = shift_data[0];
     end
   end
 
@@ -88,9 +105,11 @@ module cdr_data_recovery_unit_test;
     svunit_ut.setup();
 
     aresetn <= '0;
-    wait_tics(5);
+    unlock <= '0;
+
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -103,8 +122,8 @@ module cdr_data_recovery_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask
 
@@ -122,10 +141,14 @@ module cdr_data_recovery_unit_test;
   `SVUNIT_TESTS_BEGIN
 
   `SVTEST(test_)
-    wait_tics(200);
+    wait_ticks(500);
+    unlock <= '1;
+    wait_ticks(1);
+    unlock <= '0;
+    wait_ticks(500);
 
-    @(posedge aclk iff m_tvalid);
-    `FAIL_UNLESS(is_valid(m_tdata));
+    @(posedge aclk iff s_tvalid);
+    `FAIL_UNLESS(is_valid(s_tdata));
   `SVTEST_END
 
 

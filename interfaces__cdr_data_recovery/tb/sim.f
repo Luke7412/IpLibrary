@@ -7,3 +7,4 @@
 ../../src/sampler_iddr.sv
 ../../src/sampler_iserdese2.sv
 ../../src/cdr_data_recovery.sv
+../bit_alignment.sv
