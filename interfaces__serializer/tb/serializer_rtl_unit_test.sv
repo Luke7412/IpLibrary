@@ -49,9 +49,9 @@ module serializer_rtl_unit_test;
     par_data <= '0;
     par_rst_n <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     par_rst_n <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -64,8 +64,8 @@ module serializer_rtl_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge par_clk);
   endtask
 
@@ -75,7 +75,7 @@ module serializer_rtl_unit_test;
 
   `SVTEST(test_)
     par_data <= 'h53;
-    wait_tics(100);
+    wait_ticks(100);
 
   `SVTEST_END
 

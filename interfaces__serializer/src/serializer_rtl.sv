@@ -8,7 +8,7 @@ module serializer_rtl (
   input  logic[7:0] par_data,
   
   output logic io_ser_clk,
-  output logic io_ser_data,
+  output logic io_ser_data
 );
 
 
@@ -22,7 +22,8 @@ module serializer_rtl (
     if (!par_rst_n) begin
       cnt        <= '0;
       shift_data <= '0;
-      io_ser_clk <= '0
+      io_ser_clk <= '0;
+      
     end else begin
       cnt <= cnt + 1;
       shift_data <= cnt == 0 ? par_data : shift_data >> 1;
