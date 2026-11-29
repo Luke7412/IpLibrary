@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module vga_unit_test;
@@ -18,7 +18,7 @@ module vga_unit_test;
   //----------------------------------------------------------------------------
   import vga_pkg::*;
 
-  localparam real ACLK_PERIOD = 25;
+  localparam real ACLK_PERIOD = 10ns;
 
   logic aclk;
   logic aresetn;
@@ -89,9 +89,9 @@ module vga_unit_test;
     pix_tvalid <= '0;
     sof <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -104,8 +104,8 @@ module vga_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask;
 

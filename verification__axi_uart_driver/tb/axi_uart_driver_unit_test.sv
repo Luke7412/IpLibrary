@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi_uart_driver_unit_test;

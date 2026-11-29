@@ -1,7 +1,7 @@
 
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4s_uart_tx_unit_test;
@@ -18,7 +18,7 @@ module axi4s_uart_tx_unit_test;
   localparam real BIT_PERIOD = 1s/BAUD_RATE;
 
   localparam real ACLK_FREQUENCY = 100000000;
-  localparam int ACLK_PERIOD = 1s/ACLK_FREQUENCY;
+  localparam real ACLK_PERIOD = 1s/ACLK_FREQUENCY;
 
   logic        aclk;
   logic        aresetn;
@@ -46,11 +46,8 @@ module axi4s_uart_tx_unit_test;
     .BAUD_RATE      (BAUD_RATE),
     .BAUD_RATE_SIM  (BAUD_RATE)
   ) DUT (
-    // Clock and Reset
-    .aclk           (aclk),
-    .aresetn        (aresetn),
+    .*
     .uart_txd       (uart_intf.rxd),
-    // Axi4-Stream TxByte Interface
     .tx_byte_tvalid (axi4s_intf.tvalid),
     .tx_byte_tready (axi4s_intf.tready),
     .tx_byte_tdata  (axi4s_intf.tdata),
@@ -72,9 +69,9 @@ module axi4s_uart_tx_unit_test;
     receiver.start();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -89,10 +86,11 @@ module axi4s_uart_tx_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge axi4s_intf.aclk);
   endtask
+
 
   //----------------------------------------------------------------------------
   `SVUNIT_TESTS_BEGIN

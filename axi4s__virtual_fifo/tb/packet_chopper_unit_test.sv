@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module packet_chopper_unit_test;
@@ -98,9 +98,9 @@ module packet_chopper_unit_test;
     meta_slv.start();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -116,8 +116,8 @@ module packet_chopper_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge in_intf.aclk);
   endtask
 

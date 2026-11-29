@@ -1,16 +1,17 @@
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4s_framing_unit_test;
   import svunit_pkg::svunit_testcase;
   string name = "axi4s_framing_ut";
   svunit_testcase svunit_ut;
+  string test_name = "";
 
 
   //----------------------------------------------------------------------------
-  localparam real ACLK_PERIOD = 5ns;
+  localparam real ACLK_PERIOD = 10ns;
 
   localparam bit [7:0] ESCAPE_BYTE = 8'h7F;
   localparam bit [7:0] START_BYTE  = 8'h7D;
@@ -36,24 +37,7 @@ module axi4s_framing_unit_test;
     .ESCAPE_BYTE (ESCAPE_BYTE),
     .START_BYTE  (START_BYTE),
     .STOP_BYTE   (STOP_BYTE)
-  ) DUT ( 
-    .aclk             (aclk),
-    .aresetn          (aresetn),
-    .rx_byte_tvalid   (rx_byte_tvalid),
-    .rx_byte_tready   (rx_byte_tready),
-    .rx_byte_tdata    (rx_byte_tdata),
-    .rx_frame_tvalid  (rx_frame_tvalid),
-    .rx_frame_tready  (rx_frame_tready),
-    .rx_frame_tdata   (rx_frame_tdata),
-    .rx_frame_tlast   (rx_frame_tlast),
-    .tx_byte_tvalid   (tx_byte_tvalid),
-    .tx_byte_tready   (tx_byte_tready),
-    .tx_byte_tdata    (tx_byte_tdata),
-    .tx_frame_tvalid  (tx_frame_tvalid),
-    .tx_frame_tready  (tx_frame_tready),
-    .tx_frame_tdata   (tx_frame_tdata),
-    .tx_frame_tlast   (tx_frame_tlast)
-  );
+  ) DUT (.*);
 
 
   //----------------------------------------------------------------------------
@@ -66,9 +50,9 @@ module axi4s_framing_unit_test;
     svunit_ut.setup();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -81,8 +65,8 @@ module axi4s_framing_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask
 

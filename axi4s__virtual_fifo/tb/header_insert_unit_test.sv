@@ -5,12 +5,11 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module header_insert_unit_test;
   import svunit_pkg::svunit_testcase;
-
   string name = "header_insert_ut";
   svunit_testcase svunit_ut;
 
@@ -95,9 +94,9 @@ module header_insert_unit_test;
     meta_mas.start();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -113,8 +112,8 @@ module header_insert_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge in_intf.aclk);
   endtask
 

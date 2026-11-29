@@ -1,6 +1,6 @@
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4s_lfsr_unit_test;
@@ -12,7 +12,7 @@ module axi4s_lfsr_unit_test;
   //----------------------------------------------------------------------------
   import lfsr_pkg::*;
 
-  localparam real ACLK_PERIOD = 5ns;
+  localparam real ACLK_PERIOD = 10ns;
   logic [0:126] prbs7_series = 'b1000000100000110000101000111100100010110011101010011111010000111000100100110110101101111011000110100101110111001100101010111111;
 
   localparam int                   POLY_DEGREE = 7;
@@ -136,9 +136,9 @@ module axi4s_lfsr_unit_test;
     fib_chk_tready <= '0;
     gal_chk_tready <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -151,8 +151,8 @@ module axi4s_lfsr_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask
 
@@ -167,7 +167,7 @@ module axi4s_lfsr_unit_test;
 
     target_tvalid <= '1;
     target_tlast <= '0;
-    wait_tics(100);
+    wait_ticks(100);
 
     target_tvalid <= '0;
   `SVTEST_END
@@ -179,11 +179,11 @@ module axi4s_lfsr_unit_test;
 
     target_tvalid <= '1;
     target_tlast <= '0;
-    wait_tics(10);
+    wait_ticks(10);
     target_tdata <= 1;
-    wait_tics(1);
+    wait_ticks(1);
     target_tdata <= 0;
-    wait_tics(20);
+    wait_ticks(20);
 
     target_tvalid <= '0;
   `SVTEST_END
@@ -195,13 +195,13 @@ module axi4s_lfsr_unit_test;
 
     target_tvalid <= '1;
     target_tlast <= '0;
-    wait_tics(10);
+    wait_ticks(10);
     target_tlast <= '1;
-    wait_tics();
+    wait_ticks();
     target_tlast <= '0;
-    wait_tics(10);
+    wait_ticks(10);
     target_tvalid <= '0;
-    wait_tics(10);
+    wait_ticks(10);
 
     target_tvalid <= '0;
   `SVTEST_END

@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4lite_master_unit_test;
@@ -18,7 +18,7 @@ module axi4lite_master_unit_test;
   //----------------------------------------------------------------------------
   import axi4lite_pkg::*;
 
-  localparam real ACLK_PERIOD = 10;
+  localparam real ACLK_PERIOD = 10ns;
 
   localparam int ADDR_WIDTH = 8;
 
@@ -90,9 +90,9 @@ module axi4lite_master_unit_test;
 
     aresetn <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -107,8 +107,8 @@ module axi4lite_master_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge intf.aclk);
   endtask
 

@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi_uart_slave_unit_test;
@@ -25,7 +25,7 @@ module axi_uart_slave_unit_test;
   localparam bit[7:0] STOP_BYTE   = 'h7E;
   localparam bit[7:0] ESCAPE_BYTE = 'h7F;
  
-  localparam int ACLK_PERIOD = 1s/ACLK_FREQUENCY;
+  localparam real ACLK_PERIOD = 10ns;
 
   logic        aclk;
   logic        aresetn;
@@ -234,9 +234,9 @@ module axi_uart_slave_unit_test;
     driver.start();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -250,8 +250,8 @@ module axi_uart_slave_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask;
 

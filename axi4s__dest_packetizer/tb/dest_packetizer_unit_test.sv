@@ -1,6 +1,6 @@
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module dest_packetizer_unit_test;
@@ -10,19 +10,28 @@ module dest_packetizer_unit_test;
 
 
   //----------------------------------------------------------------------------
-  localparam int ACLK_PERIOD = 5ns;
+  localparam real ACLK_PERIOD = 10ns;
 
   logic       aclk;
   logic       aresetn;
-  logic       rxframe_tvalid, txframe_tvalid;
-  logic       rxframe_tready, txframe_tready;
-  logic       rxframe_tlast , txframe_tlast;
-  logic [7:0] rxframe_tdata , txframe_tdata;
-  logic       rxpacket_tvalid, txpacket_tvalid;
-  logic       rxpacket_tready, txpacket_tready;
-  logic       rxpacket_tlast , txpacket_tlast;
-  logic [7:0] rxpacket_tdata , txpacket_tdata;
-  logic [2:0] rxpacket_tid   , txpacket_tid;
+  logic       rx_frame_tvalid;
+  logic       rx_frame_tready;
+  logic       rx_frame_tlast;
+  logic [7:0] rx_frame_tdata;
+  logic       tx_frame_tvalid;
+  logic       tx_frame_tready;
+  logic       tx_frame_tlast;
+  logic [7:0] tx_frame_tdata;
+  logic       rx_packet_tvalid;
+  logic       rx_packet_tready;
+  logic       rx_packet_tlast;
+  logic [7:0] rx_packet_tdata;
+  logic [2:0] rx_packet_tid;
+  logic       tx_packet_tvalid;
+  logic       tx_packet_tready;
+  logic       tx_packet_tlast;
+  logic [7:0] tx_packet_tdata;
+  logic [2:0] tx_packet_tid;
 
 
   //----------------------------------------------------------------------------

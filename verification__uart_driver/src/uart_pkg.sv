@@ -4,7 +4,7 @@
 // Author      : Lukas Vinkx (lvin)
 // Description : 
 //------------------------------------------------------------------------------
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 package uart_pkg;

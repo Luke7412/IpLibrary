@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module dff_sync_unit_test;
@@ -50,9 +50,9 @@ module dff_sync_unit_test;
     src_data <= '0;
 
     dst_rst_n <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     dst_rst_n <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -65,8 +65,8 @@ module dff_sync_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge dst_clk);
   endtask
 
@@ -77,22 +77,22 @@ module dff_sync_unit_test;
 
   `SVTEST(test_sync_delay)
     src_data <= '1;
-    wait_tics(DEPTH+1);
+    wait_ticks(DEPTH+1);
     `FAIL_IF(dst_data != src_data)
     
     src_data <= '0;
-    wait_tics(DEPTH+1);
+    wait_ticks(DEPTH+1);
     `FAIL_IF(dst_data != src_data)
   `SVTEST_END
 
 
   `SVTEST(test_reset_value)
     src_data <= '1;
-    wait_tics(DEPTH+1);
+    wait_ticks(DEPTH+1);
     `FAIL_IF(dst_data != src_data)
     
     dst_rst_n <= '0;
-    wait_tics(1);
+    wait_ticks(1);
     `FAIL_IF(dst_data != RST_VAL)
   `SVTEST_END
 

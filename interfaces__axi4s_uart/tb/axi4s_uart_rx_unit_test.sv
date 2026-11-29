@@ -1,7 +1,7 @@
 
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4s_uart_rx_unit_test;
@@ -18,7 +18,7 @@ module axi4s_uart_rx_unit_test;
   localparam real BIT_PERIOD = 1s/BAUD_RATE;
 
   localparam real ACLK_FREQUENCY = 100000000;
-  localparam int ACLK_PERIOD = 1s/ACLK_FREQUENCY;
+  localparam real ACLK_PERIOD = 1s/ACLK_FREQUENCY;
 
   logic        aclk;
   logic        aresetn;
@@ -46,12 +46,8 @@ module axi4s_uart_rx_unit_test;
     .BAUD_RATE      (BAUD_RATE),
     .BAUD_RATE_SIM  (BAUD_RATE)
   ) DUT (
-    // Clock and Reset
-    .aclk           (aclk),
-    .aresetn        (aresetn),
-    // Uart Interface
+    .*,
     .uart_rxd       (uart_intf.txd),
-    // Axi4-Stream RxByte Interface
     .rx_byte_tvalid (axi4s_intf.tvalid),
     .rx_byte_tready (axi4s_intf.tready),
     .rx_byte_tdata  (axi4s_intf.tdata)
@@ -72,9 +68,9 @@ module axi4s_uart_rx_unit_test;
     transmitter.start();
 
     aresetn <= '0;
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -89,8 +85,8 @@ module axi4s_uart_rx_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge axi4s_intf.aclk);
   endtask
 

@@ -1,6 +1,6 @@
 
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module dec_8b10b_unit_test;

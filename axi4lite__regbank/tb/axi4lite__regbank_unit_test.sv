@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4lite__regbank_unit_test;
@@ -18,7 +18,7 @@ module axi4lite__regbank_unit_test;
   //----------------------------------------------------------------------------
   import axi4lite_pkg::*;
 
-  localparam real ACLK_PERIOD = 10;
+  localparam real ACLK_PERIOD = 10ns;
   localparam int ADDR_WIDTH = 12;
 
   localparam int NOF_REGOUT = 4;
@@ -41,29 +41,29 @@ module axi4lite__regbank_unit_test;
   //----------------------------------------------------------------------------
   axi4lite_regbank #(
     .NOF_REGOUT (NOF_REGOUT),
-    .NOF_REGIN (NOF_REGIN)
+    .NOF_REGIN  (NOF_REGIN)
   ) DUT ( 
-    .aclk (aclk),
-    .aresetn (aresetn),
+    .aclk         (aclk),
+    .aresetn      (aresetn),
     .ctrl_arvalid (intf.arvalid),
     .ctrl_arready (intf.arready),
-    .ctrl_araddr (intf.araddr),
-    .ctrl_rvalid (intf.rvalid),
-    .ctrl_rready (intf.rready),
-    .ctrl_rdata (intf.rdata),
-    .ctrl_rresp (intf.rresp),
+    .ctrl_araddr  (intf.araddr),
+    .ctrl_rvalid  (intf.rvalid),
+    .ctrl_rready  (intf.rready),
+    .ctrl_rdata   (intf.rdata),
+    .ctrl_rresp   (intf.rresp),
     .ctrl_awvalid (intf.awvalid),
     .ctrl_awready (intf.awready),
-    .ctrl_awaddr (intf.awaddr),
-    .ctrl_wvalid (intf.wvalid),
-    .ctrl_wready (intf.wready),
-    .ctrl_wdata (intf.wdata),
-    .ctrl_wstrb (intf.wstrb),
-    .ctrl_bvalid (intf.bvalid),
-    .ctrl_bready (intf.bready),
-    .ctrl_bresp (intf.bresp),
-    .reg_out (reg_out),
-    .reg_in (reg_in)
+    .ctrl_awaddr  (intf.awaddr),
+    .ctrl_wvalid  (intf.wvalid),
+    .ctrl_wready  (intf.wready),
+    .ctrl_wdata   (intf.wdata),
+    .ctrl_wstrb   (intf.wstrb),
+    .ctrl_bvalid  (intf.bvalid),
+    .ctrl_bready  (intf.bready),
+    .ctrl_bresp   (intf.bresp),
+    .reg_out      (reg_out),
+    .reg_in       (reg_in)
   );
 
 
@@ -80,9 +80,9 @@ module axi4lite__regbank_unit_test;
 
     aresetn <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -97,8 +97,8 @@ module axi4lite__regbank_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge intf.aclk);
   endtask
 

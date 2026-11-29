@@ -5,7 +5,7 @@
 // Description : 
 //------------------------------------------------------------------------------
 `include "svunit_defines.svh"
-`timescale 1ns/1ns
+`timescale 1ns/1ps
 
 
 module axi4s_slave_unit_test;
@@ -18,7 +18,7 @@ module axi4s_slave_unit_test;
   //----------------------------------------------------------------------------
   import axi4s_pkg::*;
 
-  localparam real ACLK_PERIOD = 10;
+  localparam real ACLK_PERIOD = 10ns;
 
   localparam int TDATA_WIDTH = 8;
   localparam int TKEEP_WIDTH = TDATA_WIDTH/8;
@@ -65,9 +65,9 @@ module axi4s_slave_unit_test;
     aresetn <= '0;
     intf.tvalid <= '0;
 
-    wait_tics(5);
+    wait_ticks(5);
     aresetn <= '1;
-    wait_tics(5);
+    wait_ticks(5);
   endtask
 
 
@@ -80,8 +80,8 @@ module axi4s_slave_unit_test;
 
 
   //----------------------------------------------------------------------------
-  task wait_tics(int tics=1);
-    repeat(tics)
+  task automatic wait_ticks(int ticks=1);
+    repeat(ticks)
       @(posedge aclk);
   endtask
 
@@ -103,7 +103,7 @@ module axi4s_slave_unit_test;
     intf.tid    <= tid;
     intf.tlast  <= tlast;
     do 
-      wait_tics(1);
+      wait_ticks(1);
     while (!intf.tready);
     intf.tvalid <= '0;
   endtask
@@ -118,19 +118,19 @@ module axi4s_slave_unit_test;
       .tdata(0), .tkeep(0), .tstrb(0), .tuser(0), .tdest(0), .tid(0), .tlast(0)
     );
 
-    wait_tics();
+    wait_ticks();
     `FAIL_IF(slave.monitor.queue.size() != 1);
   `SVTEST_END
 
   `SVTEST(test_transaction_in_reset)
     aresetn <= '0;
-    wait_tics();
+    wait_ticks();
 
     transact(
       .tdata(0), .tkeep(0), .tstrb(0), .tuser(0), .tdest(0), .tid(0), .tlast(0)
     );
 
-    wait_tics();
+    wait_ticks();
     `FAIL_IF(slave.monitor.queue.size() != 0);
   `SVTEST_END
 
