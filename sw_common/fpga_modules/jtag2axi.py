@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import re
 
-from pysct.core import *
+from pysct.core import Xsct
 
 from .axi import Bus
 from .utils import bytes2int
@@ -14,9 +16,7 @@ def check_address(address):
 
 class Jtag2Axi(Bus):
     def __init__(self, xsct=None):
-        if xsct is None:
-            xsct = Xsct('localhost', 3010)
-        self.xsct = xsct
+        self.xsct = Xsct() if xsct is None else xsct
         self.connect()
 
     def connect(self):
@@ -40,7 +40,7 @@ class Jtag2Axi(Bus):
 
     def read(self, address: int, length: int) -> list[int]:
         check_address(address)
-        data = self.xsct.do(f'mrd -size b -value {address} {length}')
+        data : str = self.xsct.do(f'mrd -size b -value {address} {length}')
         return [int(x) for x in data.split(' ')]
 
     def read_i32(self, address: int) -> int:

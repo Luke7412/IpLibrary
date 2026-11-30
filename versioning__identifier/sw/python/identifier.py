@@ -1,7 +1,7 @@
 from enum import IntEnum
 
-from .axi import Bus
-from .module import Module
+from ..axi import Bus
+from ..module import Module
 
 
 ################################################################################
@@ -34,4 +34,4 @@ class Identifier(Module):
         print()
         print(f'\tID: {hex(self.get_module_id())}')
         print(f'\tName: {self.get_name()}')
-        print('\tVersion: v%d.%d'.format(*self.get_version()))
+        print('\tVersion: v{}.{}'.format(*self.get_version()))

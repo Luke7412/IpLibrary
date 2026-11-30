@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from abc import ABC
 
 from .utils import bytes2int, int2bytes

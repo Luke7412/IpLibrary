@@ -1,8 +1,8 @@
 from enum import IntEnum
 from time import sleep
 
-from .axi import Bus
-from .module import Module
+from ..axi import Bus
+from ..module import Module
 
 
 ################################################################################

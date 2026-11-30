@@ -19,3 +19,9 @@ Sublime/
 
 # ignore svunit outputs
 */tb/sim/*
+
+# python build outputs
+build/
+dist/
+*.egg-info/
+__pycache__/

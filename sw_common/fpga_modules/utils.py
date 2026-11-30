@@ -1,8 +1,9 @@
+from __future__ import annotations
 
 
 ################################################################################
 def int2bytes(x: int, length) -> list[int]:
-    return [x >> 8 * i & 0xFF for i in range(0, length)]
+    return [x >> 8 * i & 0xFF for i in range(length)]
 
 
 def bytes2int(x: list[int]) -> int:
