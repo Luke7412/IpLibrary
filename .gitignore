@@ -1,5 +1,6 @@
 # ignore these files and folders
 .venv
+.vscode
 
 Sublime/
 

@@ -1,7 +1,6 @@
 from enum import IntEnum
-from typing import Tuple
 
-from .axi import Bus
+from .bus import Bus
 from .module import Module
 
 
@@ -25,7 +24,7 @@ class AxiTimer(Module):
         print([chr(x) for x in self.bus.read(self.Registers.Name, 16)])
         return ''.join([chr(x) for x in self.bus.read(self.Registers.Name, 16)])
 
-    def get_version(self) -> Tuple[int, int]:
+    def get_version(self) -> tuple[int, int]:
         value = self.bus.read_i32(self.Registers.Version)
         major_version = value >> 16 & 0xFFFF
         minor_version = value >> 0 & 0xFFFF

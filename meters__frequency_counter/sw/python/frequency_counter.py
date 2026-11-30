@@ -1,8 +1,8 @@
 from enum import IntEnum
 from time import sleep
 
-from ..axi import Bus
-from ..module import Module
+from fpga_modules.bus import Bus
+from fpga_modules.module import Module
 
 
 ################################################################################

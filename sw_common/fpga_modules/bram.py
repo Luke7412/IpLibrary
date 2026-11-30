@@ -1,6 +1,6 @@
 from enum import IntEnum
 
-from .axi import Bus
+from .bus import Bus
 from .module import Module
 
 

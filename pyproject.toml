@@ -3,20 +3,19 @@ name = "fpga_modules"
 version = "1.3.0"            # same tag as the HDL library
 description = "Python drivers for the IPs in this library"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.12"
+
 dependencies = [
-  "pyserial",                # provides the `serial` module (uart2axi)
-  # pysct (jtag2axi) is not on PyPI; its setup.cfg names the distribution "pylinx".
-  # Kept as a direct reference (not [tool.uv.sources]) so it also resolves when
-  # this package is installed as a dependency of another project.
-  "pylinx @ git+https://github.com/raczben/pysct.git@6f7ac818233e046545eb3978ece447c0a5b92aa2",
-  # imported by pysct, but not declared in its metadata
-  "psutil",
-  "wexpect; sys_platform == 'win32'",
-  "setuptools<81; sys_platform == 'win32'",  # wexpect 4.0 imports pkg_resources
-  "pexpect; sys_platform != 'win32'",
-  "svunit @ git+http://minmi:3000/FPGA/svunit"
+  "pyserial",
+  "pysct @git+http://minmi.local:3000/lvin/pysct.git",  
 ]
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "svunit @ git+http://minmi.local:3000/FPGA/svunit.git"
+]
+
 
 [build-system]
 # uv_build only supports a single source root, so setuptools is used to map
@@ -27,13 +26,30 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = [
   "fpga_modules",
+  "fpga_modules.axi_regbank",
+  "fpga_modules.frequency_counter",
+  "fpga_modules.uart2axi",
   "fpga_modules.identifier",
   "fpga_modules.vga",
-  "fpga_modules.frequency_counter",
 ]
 
 [tool.setuptools.package-dir]
-"fpga_modules"                   = "sw_common/fpga_modules"
-"fpga_modules.frequency_counter" = "meters__frequency_counter/sw/python"
-"fpga_modules.identifier"        = "versioning__identifier/sw/python"
-"fpga_modules.vga"               = "interfaces__vga/sw/python"
+"fpga_modules"                      = "sw_common/fpga_modules"
+"fpga_modules.axi_regbank"          = "axi4lite__regbank/sw/python"
+"fpga_modules.frequency_counter"    = "meters__frequency_counter/sw/python"
+"fpga_modules.uart2axi"             = "interfaces__uart2axi/sw/python"
+"fpga_modules.identifier"           = "versioning__identifier/sw/python"
+"fpga_modules.vga"                  = "interfaces__vga/sw/python"
+
+
+[tool.pytest.ini_options]
+testpaths = ["sw_common/tests", "*/sw/tests"]   # globs are allowed
+addopts = ["--import-mode=importlib", "-m", "not hardware", "-s"]
+markers = [
+  "hardware: needs a real board (jtag/uart), deselected by default",
+]
+
+[tool.uv]
+# strict editable mode builds a real link tree, so pyright/ty can resolve
+# fpga_modules (the default mode uses an import hook static analyzers cannot follow)
+config-settings = { editable_mode = "strict" }
