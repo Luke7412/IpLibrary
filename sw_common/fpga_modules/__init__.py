@@ -8,7 +8,14 @@ from .identifier.identifier import Identifier
 from .jtag2axi import Jtag2Axi
 from .uart2axi.uart2axi import Uart2Axi
 from .vga.vga import VGA, VGA_Config
-from .video_tpg import BackgroundPattern, VideoTPG
+from .video_tpg import (
+    BackgroundPattern,
+    ColorFormat,
+    ColorMask,
+    Overlay,
+    VideoTPG,
+    VideoTpgConfig,
+)
 
 __all__ = [
     "VGA",
@@ -19,12 +26,16 @@ __all__ = [
     "BackgroundPattern",
     "Bus",
     "ClkWizard",
+    "ColorFormat",
+    "ColorMask",
     "FrequencyCounter",
     "Identifier",
     "Jtag2Axi",
+    "Overlay",
     "StubBus",
     "SubBus",
     "Uart2Axi",
     "VGA_Config",
     "VideoTPG",
+    "VideoTpgConfig",
 ]
