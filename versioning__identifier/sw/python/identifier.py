@@ -15,7 +15,7 @@ class Identifier(Module):
         super().__init__(bus)
 
     def get_module_id(self) -> int:
-        return self.bus.read_i32(self.Registers.ModuleId)
+        return self.bus.read_u32(self.Registers.ModuleId)
 
     def get_name(self) -> str:
         bytes = self.bus.read(self.Registers.Name, 16)
@@ -25,7 +25,7 @@ class Identifier(Module):
         return ''.join([chr(x) for x in bytes]).strip()
 
     def get_version(self) -> tuple[int, int]:
-        value = self.bus.read_i32(self.Registers.Version)
+        value = self.bus.read_u32(self.Registers.Version)
         major_version = value >> 16 & 0xFFFF
         minor_version = value >> 0 & 0xFFFF
         return major_version, minor_version
