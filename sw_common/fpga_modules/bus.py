@@ -34,14 +34,14 @@ class SubBus(Bus):
         self.size = size
 
     def read(self, address: int, length: int) -> bytes:
-        self._check_range(address, length)
+        self._check_size(address, length)
         return self.bus.read(self._get_downstream_address(address), length)
 
     def write(self, address: int, data: bytes) -> None:
-        self._check_range(address, len(data))
+        self._check_size(address, len(data))
         self.bus.write(self._get_downstream_address(address), data)
 
-    def _check_range(self, address: int, length: int) -> None:
+    def _check_size(self, address: int, length: int) -> None:
         if not (0 <= address and address + length <= self.size):
             raise AddressOutOfRangeError(address, length, self.size)
 
