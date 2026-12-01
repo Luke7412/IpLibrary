@@ -1,3 +1,11 @@
+################################################################################
+# Driver for: JTAG to AXI Master v1.2 Product Guide (PG174)
+# ref: 
+#   - https://docs.amd.com/v/u/en-US/jtag_axi
+#   - https://docs.amd.com/r/en-US/ug908-vivado-programming-debugging/Closing-the-Hardware-Target
+################################################################################
+
+
 from __future__ import annotations
 
 import os
@@ -9,7 +17,7 @@ from pathlib import Path
 from pysct.core import PORT, Xsct, XsctServer
 
 from .bus import Bus
-from .utils import bytes2int
+from .utils import bytes2int, int2bytes
 
 
 ################################################################################
@@ -39,9 +47,14 @@ def _connect(port: int, timeout: float) -> Xsct:
 
 
 ################################################################################
-def check_address(address):
+def _check_aligned(address: int) -> None:
     if address % 4 != 0:
-        raise ValueError('address must be multiple of 4')
+        raise ValueError(f'address 0x{address:X} must be a multiple of 4')
+
+
+def _check_length(length: int) -> None:
+    if length <= 0 or length % 4 != 0:
+        raise ValueError(f'length must be a positive multiple of 4, got {length}')
 
 
 class Jtag2Axi(Bus):
@@ -52,35 +65,42 @@ class Jtag2Axi(Bus):
 
     @classmethod
     @contextmanager
-    def open(cls, xsct_path=None, port: int=PORT, startup_timeout: float=60, **kw):
+    def open(cls, xsct_path:Path|None=None, port: int=PORT, startup_timeout: float=60, **kw):
         server = None
         try:
             xsct = Xsct(port=port)           # reuse a server that's already running
         except OSError:
             server = XsctServer(find_xsct(xsct_path), port)
-            xsct = _connect(port, startup_timeout)
+            try:
+                xsct = _connect(port, startup_timeout)
+            except BaseException:            # don't leave the started server running
+                server.stop()
+                raise
         try:
             yield cls(xsct, **kw)
         finally:
-            xsct.disconnect()
-            if server is not None:
-                server.stop()
+            try:
+                xsct.disconnect()
+            finally:
+                if server is not None:
+                    server.stop()
 
-    def write(self, address: int, data: list[int]) -> None:
-        check_address(address)
-        data = [bytes2int(data[i:i+4]) for i in range(0, len(data), 4)]
-        data_str = ' '.join(map(str, data))
-        self.xsct.do(f'mwr -size w {address} {{ {data_str} }}')
+    def write(self, address: int, data: bytes) -> None:
+        _check_aligned(address)
+        _check_length(len(data))
 
-    def read(self, address: int, length: int) -> list[int]:
-        check_address(address)
-        data : str = self.xsct.do(f'mrd -size b -value {address} {length}')
-        return [int(x) for x in data.split(' ')]
+        words = [bytes2int(data[i:i+4]) for i in range(0, len(data), 4)]
+        words_str = ' '.join(map(str, words))
+        self.xsct.do(f'mwr -size w {address} {{ {words_str} }}')
 
-    def read_i32(self, address: int) -> int:
-        check_address(address)
-        return int(self.xsct.do(f'mrd -size w -value {address}'))
+    def read(self, address: int, length: int) -> bytes:
+        _check_aligned(address)
+        _check_length(length)
 
-    def write_i32(self, address: int, data: int) -> None:
-        check_address(address)
-        self.xsct.do(f'mwr -size w {address} {data}')
+        answer: str = self.xsct.do(f'mrd -size w -value {address} {length // 4}')
+        
+        words = answer.split()
+        if len(words) != length // 4:
+            raise RuntimeError(f'mrd returned {len(words)} words, expected {length // 4}: {answer!r}')
+        
+        return b''.join(int2bytes(int(word), 4) for word in words)
