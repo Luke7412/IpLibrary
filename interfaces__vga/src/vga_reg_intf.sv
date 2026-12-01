@@ -87,7 +87,7 @@ module vga_reg_intf
       if (ctrl_awvalid && ctrl_awready && ctrl_wvalid && ctrl_wready) begin
         ctrl_bvalid <= '1;
  
-         unique case ({ctrl_araddr[11:2], 2'b00})
+         unique case ({ctrl_awaddr[11:2], 2'b00})
           'h000   : ;   // Readonly
           'h010   : h_res         <= ctrl_wdata;
           'h014   : h_front_porch <= ctrl_wdata;

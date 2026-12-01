@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Literal
 
 from fpga_modules.bus import Bus
 from fpga_modules.module import Module
 
 
 ################################################################################
-@dataclass
+@dataclass(frozen=True)
 class VGA_Config:
     index : int
     h_res: int
@@ -19,7 +20,17 @@ class VGA_Config:
     v_back_porch: int
     pix_clk: float
 
-VGA_CONFIGS = {
+
+VGA_ConfigName = Literal[
+    "640x350p70",
+    "640x400p60",
+    "640x480p60",
+    "800x600p60",
+    "1024x768p60",
+    "1280x1024p60",
+]
+
+VGA_CONFIGS: dict[VGA_ConfigName, VGA_Config] = {
    "640x350p70": VGA_Config (
         index = 0,
         h_res = 640,
@@ -99,7 +110,6 @@ class VGA(Module):
     
     class Registers(IntEnum):
         ModuleId      = 0x000
-        enable        = 0x004
         h_res         = 0x010
         h_front_porch = 0x014
         h_sync_pulse  = 0x018
@@ -113,21 +123,15 @@ class VGA(Module):
         super().__init__(bus)
 
     def get_module_id(self) -> int:
-        return self.bus.read_i32(self.Registers.ModuleId)
+        return self.bus.read_u32(self.Registers.ModuleId)
 
-    def enable(self) -> None:
-        self.bus.write_i32(self.Registers.enable, 1)
-
-    def disable(self) -> None:
-        self.bus.write_i32(self.Registers.enable, 0)
-
-    def set_config(self, name:str):
+    def set_config(self, name: VGA_ConfigName) -> None:
         config = VGA_CONFIGS[name]
-        self.bus.write_i32(self.Registers.h_res, config.h_res)
-        self.bus.write_i32(self.Registers.h_front_porch, config.h_front_porch)
-        self.bus.write_i32(self.Registers.h_sync_pulse, config.h_sync_pulse)
-        self.bus.write_i32(self.Registers.h_back_porch, config.h_back_porch)
-        self.bus.write_i32(self.Registers.v_res, config.v_res)
-        self.bus.write_i32(self.Registers.v_front_porch, config.v_front_porch)
-        self.bus.write_i32(self.Registers.v_sync_pulse, config.v_sync_pulse)
-        self.bus.write_i32(self.Registers.v_back_porch, config.v_back_porch)
+        self.bus.write_u32(self.Registers.h_res, config.h_res)
+        self.bus.write_u32(self.Registers.h_front_porch, config.h_front_porch)
+        self.bus.write_u32(self.Registers.h_sync_pulse, config.h_sync_pulse)
+        self.bus.write_u32(self.Registers.h_back_porch, config.h_back_porch)
+        self.bus.write_u32(self.Registers.v_res, config.v_res)
+        self.bus.write_u32(self.Registers.v_front_porch, config.v_front_porch)
+        self.bus.write_u32(self.Registers.v_sync_pulse, config.v_sync_pulse)
+        self.bus.write_u32(self.Registers.v_back_porch, config.v_back_porch)
