@@ -1,3 +1,7 @@
+//------------------------------------------------------------------------------
+// Description:
+//    Escapes start, stop and escape bytes by inserting a escape byte before them.
+//------------------------------------------------------------------------------
 
 
 module escaper #(
