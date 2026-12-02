@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from enum import IntEnum
 from math import ceil, floor
 
@@ -6,7 +6,7 @@ from .module import Module
 
 
 ################################################################################
-@dataclass
+@dataclass(frozen=True)
 class TimingLimits:
     f_in_min:  float
     f_in_max:  float
@@ -18,7 +18,7 @@ class TimingLimits:
     f_out_max: float
 
 
-@dataclass
+@dataclass(frozen=True)
 class ParamLimits:
     d_min: int
     d_max: int
@@ -29,21 +29,7 @@ class ParamLimits:
 
 
 class Limits(TimingLimits, ParamLimits):
-    def __init__(self, t:TimingLimits, p:ParamLimits):
-        self.f_in_min = t.f_in_min
-        self.f_in_max = t.f_in_max
-        self.f_pfd_min = t.f_pfd_min
-        self.f_pfd_max = t.f_pfd_max
-        self.f_vco_min = t.f_vco_min
-        self.f_vco_max = t.f_vco_max
-        self.f_out_min = t.f_out_min
-        self.f_out_max = t.f_out_max
-        self.d_min = p.d_min
-        self.d_max = p.d_max
-        self.o_min = p.o_min
-        self.o_max = p.o_max
-        self.m_min = p.m_min
-        self.m_max = p.m_max
+    pass
 
 
 limits = {
@@ -82,10 +68,20 @@ limits = {
 }
 
 
+@dataclass
+class Config:
+    m : int
+    d : int
+    o : int
+    f_out : float
+    f_vco : float
+
+
 def get_limits(type: str, family:str, speed_grade:str):
+    entry = limits[family][type]
     return Limits(
-        t=limits[family][type]['timing_limits'][speed_grade],
-        p=limits[family][type]['param_limits']
+        **asdict(entry['timing_limits'][speed_grade]),
+        **asdict(entry['param_limits'])
     )
 
 
@@ -160,7 +156,7 @@ class ClkWizard(Module):
             Clock status dump, most registers only exists when clock monitoring is enabled.
             :return Dict: A dictionary containing the status
         """
-        value = self.bus.read_i32(self.Registers.ClkMonErrSts)
+        value = self.bus.read_u32(self.Registers.ClkMonErrSts)
 
         status = dict()
         status['locked'] = self.get_locked()
@@ -188,7 +184,7 @@ class ClkWizard(Module):
             Get lock status of PLL
             :return bool: Lock status of PLL
         """
-        locked = self.bus.read_i32(self.Registers.SR)
+        locked = self.bus.read_u32(self.Registers.SR)
         locked = (locked >> 0) & 0b1
         return bool(locked)
 
@@ -208,9 +204,9 @@ class ClkWizard(Module):
         # output 5: reg17/18/19
         # output 6: reg20/21/22
 
-        assert (0 <= output <= 6), ("Output {} is invalid".format(output))
-        assert (-360 < phase < 360), ("Phase {} is invalid".format(phase))
-        assert (0 < duty < 100), ("Duty cycle {} is invalid".format(duty))
+        assert (0 <= output <= 6), (f"Output {output} is invalid")
+        assert (-360 < phase < 360), (f"Phase {phase} is invalid")
+        assert (0 < duty < 100), (f"Duty cycle {duty} is invalid")
 
         # divider
         divider_int = (int(divider*8) >> 3) & 0xFF
@@ -224,9 +220,9 @@ class ClkWizard(Module):
         duty_value = (duty * 1000) & 0xFFFFFFFF
 
         # write config
-        self.bus.write_i32(self.Registers['ClkCfgReg' + str(2 + output*3)], divide_value)
-        self.bus.write_i32(self.Registers['ClkCfgReg' + str(3 + output*3)], phase_value)
-        self.bus.write_i32(self.Registers['ClkCfgReg' + str(4 + output*3)], duty_value)
+        self.bus.write_u32(self.Registers['ClkCfgReg' + str(2 + output*3)], divide_value)
+        self.bus.write_u32(self.Registers['ClkCfgReg' + str(3 + output*3)], phase_value)
+        self.bus.write_u32(self.Registers['ClkCfgReg' + str(4 + output*3)], duty_value)
 
     def config_vco(self, mult=4.0, div=1, f_in=250000000.0, phase=0.0) -> None:
         """
@@ -243,9 +239,9 @@ class ClkWizard(Module):
         f_vco = f_in * (mult / div)
 
         assert (f_vco <= self.limits.f_vco_max), \
-            ("Configured VCO frequency {} Hz greater than max allowed frequency {} Hz".format(f_vco, self.limits.f_vco_max))
+            (f"Configured VCO frequency {f_vco} Hz greater than max allowed frequency {self.limits.f_vco_max} Hz")
         assert (f_vco >= self.limits.f_vco_min), \
-            ("Configured VCO frequency {} Hz smaller than min allowed frequency {} Hz".format(f_vco, self.limits.f_vco_min))
+            (f"Configured VCO frequency {f_vco} Hz smaller than min allowed frequency {self.limits.f_vco_min} Hz")
 
         # do uploads
         vco_mult_int = (int(mult*8) >> 3) & 0xFF
@@ -253,12 +249,12 @@ class ClkWizard(Module):
         vco_div = div
 
         clk_cfg_reg0 = (vco_mult_frac << 16) + (vco_mult_int << 8) + (vco_div & 0xFF)
-        self.bus.write_i32(self.Registers.ClkCfgReg0, clk_cfg_reg0)
+        self.bus.write_u32(self.Registers.ClkCfgReg0, clk_cfg_reg0)
 
         # phase
         # signed integer, has to be entered as x1000
         clk_cfg_reg1 = int(phase * 1000) & 0xFFFFFFFF
-        self.bus.write_i32(self.Registers.ClkCfgReg1, clk_cfg_reg1)
+        self.bus.write_u32(self.Registers.ClkCfgReg1, clk_cfg_reg1)
 
     def commit(self, use_default=False) -> None:
         """
@@ -266,7 +262,7 @@ class ClkWizard(Module):
             :param use_default: Selects between default config from hardware GUI wizard, or custom config
         """
         load_value = 0x1 if use_default else 0x03
-        self.bus.write_i32(self.Registers.ClkCfgReg23, load_value)
+        self.bus.write_u32(self.Registers.ClkCfgReg23, load_value)
 
     def calculate_params(self, f_in:float=25e6, f_req:float=38.4e6):
         """
@@ -277,13 +273,13 @@ class ClkWizard(Module):
             :returns
         """
         assert (self.limits.f_out_min <= f_req <= self.limits.f_out_max), \
-            "Requested Frequency not in valid range. [{:.3e}, {:.3e}] Hz".format(self.limits.f_out_max, self.limits.f_out_min)
+            f"Requested Frequency not in valid range. [{self.limits.f_out_max:.3e}, {self.limits.f_out_min:.3e}] Hz"
 
         # fixme, add fractional support
-        d_min = max(int(ceil(f_in / self.limits.f_pfd_max)), self.limits.d_min)
-        d_max = min(int(floor(f_in / self.limits.f_pfd_min)), self.limits.d_max)
-        o_min = max(int(floor(self.limits.f_vco_min / f_req)), self.limits.o_min)
-        o_max = min(int(ceil(self.limits.f_vco_max / f_req)), self.limits.o_max)
+        d_min = max(ceil(f_in / self.limits.f_pfd_max), self.limits.d_min)
+        d_max = min(floor(f_in / self.limits.f_pfd_min), self.limits.d_max)
+        o_min = max(floor(self.limits.f_vco_min / f_req), self.limits.o_min)
+        o_max = min(ceil(self.limits.f_vco_max / f_req), self.limits.o_max)
 
         # defaults
         best_err = float("inf")
@@ -296,8 +292,8 @@ class ClkWizard(Module):
         for d in range(d_min, d_max+1):
             f_pfd = f_in / d
             if self.limits.f_pfd_min <= f_pfd <= self.limits.f_pfd_max:
-                m_min = max(int(ceil(self.limits.f_vco_min / f_pfd)), self.limits.m_min)
-                m_max = min(int(floor(self.limits.f_vco_max / f_pfd)), self.limits.m_max)
+                m_min = max(ceil(self.limits.f_vco_min / f_pfd), self.limits.m_min)
+                m_max = min(floor(self.limits.f_vco_max / f_pfd), self.limits.m_max)
 
                 for m in range(m_max, m_min-1, -1):
                     f_vco = f_pfd * m
@@ -315,7 +311,13 @@ class ClkWizard(Module):
                                 best_m = m
                                 best_o = o
 
-        return best_m, best_d, best_o, best_f_out, best_f_vco
+        return Config( 
+            m = best_m, 
+            d = best_d, 
+            o = best_o, 
+            f_out = best_f_out, 
+            f_vco = best_f_vco
+        )
 
     def reconfigure_clock(self, f_in:float=100e6, f_req:float=20.0e6, phase:float=0.0, duty:int=50, output:int=0):
         """
@@ -329,11 +331,11 @@ class ClkWizard(Module):
             :return actual frequency of output clock and VCO frequency.
         """
         # calculate settings
-        vco_mult, vco_div, output_div, f_out, f_vco = self.calculate_params(f_in=f_in, f_req=f_req)
+        config = self.calculate_params(f_in=f_in, f_req=f_req)
 
         # apply settings
-        self.config_vco(mult=vco_mult, div=vco_div, f_in=f_in, phase=0)
-        self.config_output(output=output, divider=output_div, phase=phase, duty=duty)
+        self.config_vco(mult=config.m, div=config.d, f_in=f_in, phase=0)
+        self.config_output(output=output, divider=config.o, phase=phase, duty=duty)
         self.commit()
 
-        return f_out, f_vco
+        return config.f_out, config.f_vco
