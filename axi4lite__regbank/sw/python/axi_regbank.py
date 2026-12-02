@@ -13,10 +13,10 @@ class AxiRegbank(Module):
         super().__init__(bus)
 
     def get_reg_in(self, index: int) -> int:
-        return self.bus.read_i32(8*index)
+        return self.bus.read_u32(8*index)
 
     def get_reg_out(self, index: int) -> int:
-        return self.bus.read_i32(8*index+4)
+        return self.bus.read_u32(8*index+4)
 
     def set_reg_out(self, index: int, value: int) -> None:
-        self.bus.write_i32(8*index+4, value)
+        self.bus.write_u32(8*index+4, value)
