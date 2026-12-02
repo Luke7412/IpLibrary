@@ -1,7 +1,5 @@
 //------------------------------------------------------------------------------
 // Project Name   : IpLibrary
-// Design Name    : Regbank
-// File Name      : Regbank.vhd
 //------------------------------------------------------------------------------
 // Author         : Lukas Vinkx
 // Description: 
@@ -49,34 +47,34 @@ module frequency_counter #(
  
   logic [$clog2(ACLK_FREQ_MHZ)-1:0] us_cnt;
   logic [20:0] div_toggle;
-  logic us_pulse;
 
   logic reg_updated;
-  logic [2:0] reg_sel;
+  logic [2:0] reg_div;
+
+  logic div_changed;
 
 
   //----------------------------------------------------------------------------
   always_ff @(posedge aclk or negedge aresetn) begin 
     if (!aresetn) begin
       us_cnt     <= ACLK_FREQ_MHZ-1;
-      us_pulse   <= '0;
       div_toggle <= '0;
       req        <= '0;
 
     end else begin
+      us_cnt <= us_cnt - 1;
       if (us_cnt == 0) begin
-        us_pulse <= '1;
-        us_cnt   <= ACLK_FREQ_MHZ-1;
-      end else begin
-        us_pulse <= '0;
-        us_cnt   <= us_cnt - 1;
+        us_cnt <= ACLK_FREQ_MHZ-1;
       end
 
       if (us_cnt == 0) begin
-        div_toggle <= div_toggle + 1;
+        div_toggle <= div_toggle - 1;
+        if (div_toggle == 0) begin
+          div_toggle <= (1 << 4*reg_div) - 1;
+          req <= !req;
+        end
       end
 
-      req <= div_toggle[4*reg_sel];
     end
   end
 
@@ -153,12 +151,16 @@ module frequency_counter #(
       ctrl_rdata  <= '0;
 
       reg_updated <= '0;
-      reg_sel     <= '0;
+      reg_div     <= '0;
+      div_changed <= '1;
 
     end else begin
-      if (ack_pulse)
-        reg_updated <= '1;
-
+      if (ack_pulse) begin
+        div_changed <= '0;
+        if (!div_changed) begin
+          reg_updated <= '1;
+        end
+      end
       
       // Read Handshake/Data
       if (ctrl_arvalid && ctrl_arready) begin
@@ -166,7 +168,7 @@ module frequency_counter #(
 
         case ({ctrl_araddr[11:2], 2'b00})
           'h00    : ctrl_rdata <= 'hDEADBEEF;
-          'h04    : ctrl_rdata <= reg_sel;
+          'h04    : ctrl_rdata <= reg_div;
           'h08    : begin
             reg_updated <= '0;
             ctrl_rdata  <= {reg_updated, reg_freq_overflow, reg_freq_cnt};
@@ -185,7 +187,10 @@ module frequency_counter #(
 
         case ({ctrl_awaddr[11:2], 2'b00})
           'h00     : ; // Read only
-          'h04     : reg_sel <= ctrl_wdata;
+          'h04     : begin
+            reg_div     <= ctrl_wdata;
+            div_changed <= '1;
+          end
           'h08     : ; // Read only
            default : ; // Read only
         endcase
